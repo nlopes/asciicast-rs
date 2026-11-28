@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Tolerate the non-conforming empty v2 `theme` object (`"theme": {}`, as written by
+  asciinema-edit) and treat it as absent instead of failing to parse, matching upstream
+  asciinema. Partial themes are still rejected.
+
 ## [0.4.3] - 2026-11-06
 
 ### Changed

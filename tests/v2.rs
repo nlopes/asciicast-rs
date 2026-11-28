@@ -3,6 +3,10 @@ use asciicast_rs::v2::{Event, EventCode, EventPayload};
 use asciicast_rs::{Asciicast, Error, V2};
 
 const V2_CAST: &str = include_str!("fixtures/v2.cast");
+// Header shape written by asciinema-edit (see asciinema/agg#106).
+const V2_EMPTY_THEME_CAST: &str = include_str!("fixtures/v2_empty_theme.cast");
+// v2 output from asciinema CLI 3.x, which ends with an `x` (exit) event.
+const V2_CLI3_EXIT_CAST: &str = include_str!("fixtures/v2_cli3_exit.cast");
 
 #[test]
 fn parses_v2_header_and_events() -> Result<(), Error> {
@@ -103,6 +107,63 @@ fn rejects_invalid_theme_colour() {
 fn rejects_wrong_palette_length() {
     let bad = r##"{"version": 2, "width": 80, "height": 24, "theme": {"fg": "#d0d0d0", "bg": "#212121", "palette": "#000000:#111111:#222222"}}"##;
     assert!(Asciicast::<V2>::from_slice(bad.as_bytes()).is_err());
+}
+
+#[test]
+fn empty_theme_object_is_treated_as_absent() -> Result<(), Error> {
+    let cast = Asciicast::<V2>::from_slice(V2_EMPTY_THEME_CAST.as_bytes())?;
+
+    assert_eq!(cast.header.theme, None);
+    assert_eq!(cast.header.width, 102);
+    assert_eq!(cast.header.height, 51);
+    assert_eq!(cast.events.len(), 2);
+    Ok(())
+}
+
+#[test]
+fn null_theme_is_treated_as_absent() -> Result<(), Error> {
+    let data = br#"{"version":2,"width":80,"height":24,"theme":null}
+"#;
+    let cast = Asciicast::<V2>::from_slice(data)?;
+
+    assert_eq!(cast.header.theme, None);
+    Ok(())
+}
+
+#[test]
+fn partial_theme_is_rejected() {
+    for theme in [
+        r##"{"fg":"#ffffff"}"##,
+        r#"{"fg":null,"bg":null,"palette":null}"#,
+    ] {
+        let data = format!("{{\"version\":2,\"width\":80,\"height\":24,\"theme\":{theme}}}\n");
+        assert!(
+            Asciicast::<V2>::from_slice(data.as_bytes()).is_err(),
+            "theme {theme} should be rejected"
+        );
+    }
+}
+
+#[test]
+fn cli3_exit_event_is_preserved_as_unknown() -> Result<(), Error> {
+    let cast = Asciicast::<V2>::from_slice(V2_CLI3_EXIT_CAST.as_bytes())?;
+
+    // The v2 spec does not define `x`, so it is passed through untyped.
+    let last = cast.events.last();
+    assert_eq!(cast.events.len(), 3);
+    assert_eq!(last.map(Event::code), Some(EventCode::Unknown));
+    assert_eq!(
+        last.map(|event| &event.payload),
+        Some(&EventPayload::Unknown {
+            code: "x".to_owned(),
+            data: serde_json::Value::String("0".to_owned()),
+        })
+    );
+    assert_eq!(
+        last.map(|event| event.time.to_bits()),
+        Some(0.913_507_f64.to_bits())
+    );
+    Ok(())
 }
 
 #[test]

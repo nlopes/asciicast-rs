@@ -1,0 +1,4 @@
+{"version":2,"width":80,"height":24,"timestamp":1765000000,"env":{"SHELL":"/bin/bash"}}
+[0.051234, "o", "$ "]
+[0.9, "o", "exit\r\n"]
+[0.913507, "x", "0"]

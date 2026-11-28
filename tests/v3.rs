@@ -103,6 +103,14 @@ fn wrong_version_is_rejected() {
 }
 
 #[test]
+fn empty_term_theme_is_rejected() {
+    // Unlike v2's top-level `theme`, v3 `term.theme` stays strict, matching upstream.
+    let data = br#"{"version":3,"term":{"cols":80,"rows":24,"theme":{}}}
+"#;
+    assert!(Asciicast::<V3>::from_slice(data).is_err());
+}
+
+#[test]
 fn negative_event_intervals_are_rejected() {
     for interval in ["-0.5", "-0.0"] {
         let data = format!(

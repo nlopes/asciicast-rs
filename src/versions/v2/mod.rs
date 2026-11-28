@@ -5,7 +5,7 @@
 
 use std::{borrow::Cow, io::BufRead};
 
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer, de};
 
 use crate::{
     Asciicast, Error, Reader,
@@ -46,8 +46,26 @@ pub struct Header {
     #[serde(default, deserialize_with = "deserialize_env")]
     pub env: Option<Env>,
     /// Terminal colour scheme.
-    #[serde(default)]
+    // Custom deserializer to play nice with non-conforming
+    // tools; see `deserialize_theme`.
+    #[serde(default, deserialize_with = "deserialize_theme")]
     pub theme: Option<Theme>,
+}
+
+/// Deserialize an optional [`Theme`], treating an empty object (`{}`) as absent.
+///
+/// The v2 spec requires `fg`, `bg`, and `palette` whenever `theme` is present, so
+/// `{}` is non-conforming. It is tolerated for interoperability: asciinema-edit
+/// writes it (see asciinema/agg#106), and upstream asciinema reads it as no theme.
+/// Any non-empty object must still be a complete [`Theme`].
+fn deserialize_theme<'de, D>(deserializer: D) -> Result<Option<Theme>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    Option::<serde_json::Value>::deserialize(deserializer)?
+        .filter(|value| !value.as_object().is_some_and(serde_json::Map::is_empty))
+        .map(|value| Theme::deserialize(value).map_err(de::Error::custom))
+        .transpose()
 }
 
 #[cfg(feature = "chrono")]
