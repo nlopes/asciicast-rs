@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-11-28
+
 ### Fixed
 - Tolerate the non-conforming empty v2 `theme` object (`"theme": {}`, as written by
   asciinema-edit) and treat it as absent instead of failing to parse, matching upstream
@@ -82,7 +84,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial release with support for all 3 formats of `asciicast` (v1, v2, v3)
 
-[Unreleased]: https://github.com/nlopes/asciicast-rs/compare/v0.4.3...HEAD
+[Unreleased]: https://github.com/nlopes/asciicast-rs/compare/v0.4.4...HEAD
+[0.4.4]: https://github.com/nlopes/asciicast-rs/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/nlopes/asciicast-rs/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/nlopes/asciicast-rs/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/nlopes/asciicast-rs/compare/v0.4.0...v0.4.1
